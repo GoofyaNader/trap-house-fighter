@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Trap House Fighter</title>
+<style>
+html,body{margin:0;height:100%;background:#14101f;color:#fff;font:16px/1.4 system-ui,sans-serif;overflow:hidden}
+body{display:grid;place-items:center}
+#game{width:min(100vw,177.78vh);height:min(100vh,56.25vw);display:block;outline:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;text-align:center;background:#14101f;padding:20px}
+#load h1{margin:0;color:#ffcc33;font-size:clamp(28px,6vw,52px)}
+#track{height:14px;width:min(70vw,360px);margin:auto;border:2px solid #ffcc33}
+#bar{height:100%;width:0;background:#ffcc33}
+#full{position:fixed;right:10px;bottom:10px;padding:8px 12px;background:#1f141fcc;color:#ffcc33;border:1px solid #ffcc33;font:inherit;font-size:13px;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="-1"></canvas>
+<div id="load"><h1>Trap House Fighter</h1><div id="track"><div id="bar"></div></div><div id="note">Loading. Play on a laptop with a keyboard or controller.</div></div>
+<button id="full" hidden>Full screen</button>
+<script src="Build/webbuild.loader.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const fail = e => { $('note').textContent = 'The game could not load: ' + (e && e.message || e); };
+if (typeof createUnityInstance === 'undefined') fail('missing game files');
+else createUnityInstance($('game'), {
+  dataUrl: 'Build/webbuild.data.unityweb',
+  frameworkUrl: 'Build/webbuild.framework.js.unityweb',
+  codeUrl: 'Build/webbuild.wasm.unityweb',
+  streamingAssetsUrl: 'StreamingAssets',
+  companyName: 'TrapHouse', productName: 'Trap House Fighter', productVersion: '1.0'
+}, p => { $('bar').style.width = p * 100 + '%'; }).then(u => {
+  $('load').remove();
+  $('full').hidden = false;
+  $('full').onclick = () => { u.SetFullscreen(1); $('game').focus(); };
+  $('game').focus();
+  window.gameReady = true;
+}).catch(fail);
+</script>
+</body>
+</html>
